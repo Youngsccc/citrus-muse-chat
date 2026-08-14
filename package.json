@@ -1,0 +1,71 @@
+{
+  "name": "orange-chat",
+  "version": "0.1.0",
+  "description": "React + TypeScript + MobX component library starter.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=16.20.0"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "tsup",
+    "start:dev": "vite --config vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run build"
+  },
+  "keywords": [
+    "react",
+    "typescript",
+    "mobx",
+    "component-library"
+  ],
+  "author": "orange-chat",
+  "license": "ISC",
+  "peerDependencies": {
+    "mobx": "^5.15.10",
+    "mobx-react-lite": "^2.2.2",
+    "react": "^16.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^16.18.126",
+    "@types/react": "^17.0.10",
+    "@types/react-dom": "^16.9.6",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-react": "^7.34.4",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "less": "^4.9.0",
+    "mobx": "^5.15.10",
+    "mobx-react-lite": "^2.2.2",
+    "prettier": "^3.9.6",
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0",
+    "tsup": "^6.7.0",
+    "typescript": "^5.4.5",
+    "vite": "^4.5.14"
+  }
+}
