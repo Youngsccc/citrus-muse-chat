@@ -7,6 +7,7 @@ module.exports = {
   },
   parser: '@typescript-eslint/parser',
   parserOptions: {
+    tsconfigRootDir: __dirname,
     ecmaFeatures: {
       jsx: true,
     },
@@ -16,6 +17,11 @@ module.exports = {
   settings: {
     react: {
       version: 'detect',
+    },
+    'import/resolver': {
+      typescript: {
+        project: ['./tsconfig.json'],
+      },
     },
   },
   plugins: ['@typescript-eslint', 'react', 'react-hooks', 'import'],
@@ -31,28 +37,7 @@ module.exports = {
   rules: {
     '@typescript-eslint/explicit-function-return-type': 'error',
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-    '@typescript-eslint/naming-convention': [
-      'error',
-      {
-        selector: 'default',
-        format: ['camelCase'],
-        leadingUnderscore: 'allow',
-      },
-      {
-        selector: ['variable', 'function'],
-        format: ['camelCase', 'PascalCase'],
-      },
-      {
-        selector: 'import',
-        format: ['camelCase', 'PascalCase'],
-      },
-      {
-        selector: 'typeLike',
-        format: ['PascalCase'],
-      },
-    ],
     'react/prop-types': 'off',
     'react/react-in-jsx-scope': 'off',
-    'react/function-component-definition': ['error', { namedComponents: 'function-declaration' }],
   },
 };

@@ -1,0 +1,89 @@
+@import (reference) '../../styles/var.less';
+
+.@{prefix}-mention-wrapper {
+  position: relative;
+  width: 100%;
+
+  // 嵌入外部输入框容器时隐藏边框；顶部两角跟随容器圆角
+  &.is-bare {
+    .@{prefix}-mention-editor {
+      border: none;
+      border-radius: @border-radius @border-radius 0 0;
+    }
+  }
+}
+
+.@{prefix}-mention-editor {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border: 1px solid #e5e6eb;
+  border-radius: @border-radius;
+  background: #fff;
+  font-size: 14px;
+  // 与 Content.tsx 的 EDITOR_LINE_HEIGHT_PX 保持一致
+  line-height: 22px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  outline: none;
+
+  &:focus {
+    border-color: #3370ff;
+  }
+
+  &:empty::before {
+    content: attr(data-placeholder);
+    color: #a8abb2;
+    pointer-events: none;
+  }
+}
+
+.@{prefix}-mention-block {
+  display: inline;
+  margin: 0 2px;
+  padding: 1px 6px;
+  border-radius: @border-radius;
+  background: #eef3ff;
+  color: #3370ff;
+  cursor: default;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.@{prefix}-mention-popup {
+  position: absolute;
+  z-index: 100;
+  box-sizing: border-box;
+  width: 220px;
+  overflow-y: auto;
+  border: 1px solid #e5e6eb;
+  border-radius: @border-radius;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(31, 35, 41, 0.12);
+}
+
+.@{prefix}-mention-popup-item {
+  padding: 8px 12px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &.is-active {
+    background: #f2f3f5;
+  }
+
+  &:hover {
+    background: #f2f3f5;
+  }
+}
+
+.@{prefix}-mention-popup-state {
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #a8abb2;
+  text-align: center;
+}

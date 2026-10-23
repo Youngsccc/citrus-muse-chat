@@ -24,7 +24,7 @@
   },
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "tsup",
+    "build": "tsc -p tsconfig.build.json && vite build --config vite.config.ts --mode esm && vite build --config vite.config.ts --mode cjs",
     "start:dev": "vite --config vite.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
@@ -44,7 +44,8 @@
   "peerDependencies": {
     "mobx": "^5.15.10",
     "mobx-react-lite": "^2.2.2",
-    "react": "^16.14.0"
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0"
   },
   "devDependencies": {
     "@types/node": "^16.18.126",
@@ -55,6 +56,7 @@
     "@vitejs/plugin-react": "^4.3.1",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^9.1.0",
+    "eslint-import-resolver-typescript": "^3.5.5",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-react": "^7.34.4",
     "eslint-plugin-react-hooks": "^4.6.0",
@@ -64,8 +66,8 @@
     "prettier": "^3.9.6",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
-    "tsup": "^6.7.0",
     "typescript": "^5.4.5",
-    "vite": "^4.5.14"
+    "vite": "^4.5.14",
+    "vite-plugin-webpackchunkname": "^0.2.4"
   }
 }

@@ -1,11 +1,16 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
+import ChatDemo from './ChatDemo';
 import './main.less';
 
 function DemoApp(): JSX.Element {
   return (
     <main className="demo-app">
-      <h2>Component Debug Demo</h2>
+      {' '}
+      <div className="demo-chat-wrapper">
+        {' '}
+        <ChatDemo />{' '}
+      </div>{' '}
     </main>
   );
 }
