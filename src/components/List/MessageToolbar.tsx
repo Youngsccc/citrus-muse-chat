@@ -1,7 +1,10 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { prefixClsName } from '@src/constants';
-import type { MessageAction, MessageToolbarProps } from '@src/types/list';
+import { classNames } from '@src/utils/classNames';
+import { MoreIcon, QuoteIcon } from '@src/components/Icons';
+import type { MessageAction } from '@src/types/message';
+import type { MenuPosition, MessageToolbarProps } from '@src/types/list';
 
 const MENU_WIDTH = 160;
 const MENU_GAP = 6;
@@ -9,11 +12,6 @@ const MENU_VIEWPORT_MARGIN = 8;
 const MENU_ITEM_HEIGHT = 32;
 const MENU_PADDING = 8;
 const MENU_MAX_HEIGHT = 240;
-
-interface MenuPosition {
-  top: number;
-  left: number;
-}
 
 /**
  * 消息工具栏：默认仅保留“引用”入口，
@@ -113,12 +111,12 @@ const MessageToolbar = memo(function MessageToolbar(props: MessageToolbarProps):
     };
   }, [open, closeMenu]);
 
-  const toolbarCls = `${prefixClsName}-message-toolbar${
-    open ? ` ${prefixClsName}-message-toolbar--visible` : ''
-  }`;
-
   return (
-    <div className={toolbarCls}>
+    <div
+      className={classNames(`${prefixClsName}-message-toolbar`, {
+        [`${prefixClsName}-message-toolbar--visible`]: open,
+      })}
+    >
       <button
         type="button"
         className={`${prefixClsName}-message-action`}
@@ -127,12 +125,7 @@ const MessageToolbar = memo(function MessageToolbar(props: MessageToolbarProps):
         disabled={!onQuote}
         onClick={onQuote}
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path
-            d="M6.2 3.6c-2 1.2-3.2 3-3.2 5.1 0 1.8 1 3 2.6 3 1.4 0 2.4-.9 2.4-2.2 0-1.2-.8-2-2-2-.2 0-.4 0-.6.1.3-1.1 1.1-2 2.2-2.7L6.2 3.6Zm6.1 0c-2 1.2-3.2 3-3.2 5.1 0 1.8 1 3 2.6 3 1.4 0 2.4-.9 2.4-2.2 0-1.2-.8-2-2-2-.2 0-.4 0-.6.1.3-1.1 1.1-2 2.2-2.7l-1.4-1.3Z"
-            fill="currentColor"
-          />
-        </svg>
+        <QuoteIcon />
       </button>
 
       {more.length > 0 && (
@@ -146,11 +139,7 @@ const MessageToolbar = memo(function MessageToolbar(props: MessageToolbarProps):
           aria-expanded={open}
           onClick={handleToggleMore}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="3.5" cy="8" r="1.3" fill="currentColor" />
-            <circle cx="8" cy="8" r="1.3" fill="currentColor" />
-            <circle cx="12.5" cy="8" r="1.3" fill="currentColor" />
-          </svg>
+          <MoreIcon />
         </button>
       )}
 
@@ -170,14 +159,13 @@ const MessageToolbar = memo(function MessageToolbar(props: MessageToolbarProps):
             role="menu"
           >
             {more.map((action): JSX.Element => {
-              const itemCls = `${prefixClsName}-message-more-item${
-                action.active ? ` ${prefixClsName}-message-more-item--active` : ''
-              }`;
               return (
                 <button
                   key={action.key}
                   type="button"
-                  className={itemCls}
+                  className={classNames(`${prefixClsName}-message-more-item`, {
+                    [`${prefixClsName}-message-more-item--active`]: action.active,
+                  })}
                   role="menuitem"
                   title={action.title}
                   disabled={action.disabled}

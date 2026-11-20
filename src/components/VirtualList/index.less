@@ -1,0 +1,16 @@
+@import (reference) '../../styles/var.less';
+
+// 内容容器：撑出总高度，作为绝对定位行的定位基准
+.@{prefix}-virtual-list-content {
+  position: relative;
+  width: 100%;
+}
+
+// 行容器：由虚拟列表负责位置，调用方只补充行间距等样式
+.@{prefix}-virtual-list-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+}

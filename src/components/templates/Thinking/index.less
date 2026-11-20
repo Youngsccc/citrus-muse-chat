@@ -1,0 +1,168 @@
+@import (reference) '../../../styles/var.less';
+
+// 思考过程卡片：外层气泡负责背景与描边，卡片内部分为可折叠的标题与内容区
+.@{prefix}-message-thinking {
+  min-width: 200px;
+  max-width: 100%;
+}
+
+.@{prefix}-message-thinking-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: @border-radius;
+  background: transparent;
+  color: #646a73;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: rgba(31, 35, 41, 0.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3370ff;
+    outline-offset: -2px;
+  }
+}
+
+.@{prefix}-message-thinking-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #3370ff;
+}
+
+.@{prefix}-message-thinking-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 思考中：标题做流光效果，呼应流式生成状态
+.@{prefix}-message-thinking-title--streaming {
+  background: linear-gradient(90deg, #646a73 0%, #3370ff 45%, #646a73 90%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: orange-chat-message-thinking-shimmer 1.8s linear infinite;
+}
+
+.@{prefix}-message-thinking-duration {
+  flex: 0 0 auto;
+  color: #8f959e;
+  font-size: 12px;
+}
+
+.@{prefix}-message-thinking-chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #8f959e;
+  transition: transform 0.2s ease;
+
+  &--expanded {
+    transform: rotate(180deg);
+  }
+}
+
+// 折叠容器：通过 grid-template-rows 的 0fr -> 1fr 过渡实现高度变化动画，
+// 内容高度由实际思考文本决定，无需在 JS 中测量
+.@{prefix}-message-thinking-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &--expanded {
+    grid-template-rows: 1fr;
+  }
+}
+
+.@{prefix}-message-thinking-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  // 收起完成后再隐藏内容，避免动画过程中内容提前消失；
+  // visibility 同时让折叠状态下的链接等内容不可聚焦
+  transition: visibility 0s linear 0.24s;
+}
+
+.@{prefix}-message-thinking-collapse--expanded .@{prefix}-message-thinking-collapse-inner {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.@{prefix}-message-thinking-body {
+  padding: 0 14px 12px;
+}
+
+// 内容区限制高度并内部滚动，避免大段推理把消息列表拉得过长
+.@{prefix}-message-thinking-content {
+  max-height: 320px;
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: #646a73;
+  font-size: 13px;
+  line-height: 1.7;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: @border-radius;
+    background: rgba(31, 35, 41, 0.16);
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+// 最终回答与思考过程同属一张卡片：思考区沿用卡片底色，回答区回到普通消息的浅色底，
+// 顶部分隔线让“思考过程”和“回答正文”层次分明
+.@{prefix}-message-thinking-result {
+  padding: 12px 14px;
+  border-top: 1px solid rgba(31, 35, 41, 0.06);
+  background: #f7f8fa;
+  color: #1f2329;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+@keyframes orange-chat-message-thinking-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .@{prefix}-message-thinking-title--streaming {
+    background: none;
+    color: #646a73;
+    animation: none;
+  }
+
+  .@{prefix}-message-thinking-collapse,
+  .@{prefix}-message-thinking-collapse-inner,
+  .@{prefix}-message-thinking-header,
+  .@{prefix}-message-thinking-chevron {
+    transition: none;
+  }
+}

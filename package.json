@@ -69,5 +69,9 @@
     "typescript": "^5.4.5",
     "vite": "^4.5.14",
     "vite-plugin-webpackchunkname": "^0.2.4"
+  },
+  "dependencies": {
+    "@tanstack/react-virtual": "^3.14.26",
+    "markdown-to-jsx": "^7.7.17"
   }
 }

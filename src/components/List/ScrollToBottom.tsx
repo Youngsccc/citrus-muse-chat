@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { prefixClsName } from '@src/constants';
+import { ArrowDownIcon } from '@src/components/Icons';
 import type { ScrollToBottomProps } from '@src/types/list';
 
 const MAX_DISPLAY_COUNT = 99;
@@ -27,18 +28,7 @@ const ScrollToBottom = memo(function ScrollToBottom(
       aria-label={count > 0 ? `${label}，回到底部` : '回到底部'}
       onClick={onClick}
     >
-      <svg
-        className={`${prefixClsName}-message-jump-icon`}
-        width="14"
-        height="14"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-      >
-        <path
-          d="M8 2.5a.75.75 0 0 1 .75.75v6.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 1 1 1.06-1.06l2.72 2.72V3.25A.75.75 0 0 1 8 2.5Z"
-          fill="currentColor"
-        />
-      </svg>
+      <ArrowDownIcon className={`${prefixClsName}-message-jump-icon`} />
       <span>{label}</span>
     </button>
   );

@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode, RefObject } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode, RefObject } from 'react';
 
 // ==================== 公开 API 类型 ====================
 
@@ -105,6 +105,28 @@ export interface PopupPosition {
   top: number;
   maxHeight: number;
   placement: 'top' | 'bottom';
+}
+
+/** 提及弹层单项入参 */
+export interface PopupItemProps {
+  item: MentionItem;
+  active: boolean;
+  renderItem?: (item: MentionItem) => ReactNode;
+  onSelect: (item: MentionItem) => void;
+}
+
+/** 提及弹层入参 */
+export interface PopupProps {
+  visible: boolean;
+  items: MentionItem[];
+  loading: boolean;
+  error: Error | null;
+  emptyText: string;
+  activeIndex: number;
+  position: PopupPosition | null;
+  renderItem?: (item: MentionItem) => ReactNode;
+  onSelect: (item: MentionItem) => void;
+  onMouseDown: (e: MouseEvent) => void;
 }
 
 export interface UseTriggerState {

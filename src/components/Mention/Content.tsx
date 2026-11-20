@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import type { ClipboardEvent, CSSProperties, ForwardedRef, KeyboardEvent, MouseEvent } from 'react';
 import { prefixClsName } from '@src/constants';
+import { classNames } from '@src/utils/classNames';
 import type { CaretRect, MentionItem, MentionProps, MentionRef, Segment } from '@src/types/mention';
 import { isEmptySegments } from './dom';
 import Popup from './Popup';
@@ -322,10 +323,11 @@ const MentionContent = memo(
       return style.minHeight !== undefined || style.maxHeight !== undefined ? style : undefined;
     }, [rows, maxHeight]);
 
-    const wrapperCls = `${prefixClsName}-mention-wrapper${bare ? ' is-bare' : ''}${className ? ` ${className}` : ''}`;
-
     return (
-      <div className={wrapperCls} ref={wrapperRef}>
+      <div
+        className={classNames(`${prefixClsName}-mention-wrapper`, { 'is-bare': bare }, className)}
+        ref={wrapperRef}
+      >
         <div
           ref={editorRef}
           className={`${prefixClsName}-mention-editor`}

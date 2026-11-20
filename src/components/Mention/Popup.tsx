@@ -1,40 +1,23 @@
 import React, { forwardRef, memo, useCallback } from 'react';
-import type { CSSProperties, ForwardedRef, MouseEvent, ReactNode } from 'react';
+import type { CSSProperties, ForwardedRef, ReactNode } from 'react';
 import { prefixClsName } from '@src/constants';
-import type { MentionItem, PopupPosition } from '@src/types/mention';
-
-interface PopupItemProps {
-  item: MentionItem;
-  active: boolean;
-  renderItem?: (item: MentionItem) => ReactNode;
-  onSelect: (item: MentionItem) => void;
-}
+import { classNames } from '@src/utils/classNames';
+import type { MentionItem, PopupItemProps, PopupProps } from '@src/types/mention';
 
 const PopupItem = memo(function PopupItem(props: PopupItemProps): JSX.Element {
   const { item, active, renderItem, onSelect } = props;
   const handleClick = useCallback((): void => {
     onSelect(item);
   }, [item, onSelect]);
-  const cls = `${prefixClsName}-mention-popup-item${active ? ' is-active' : ''}`;
   return (
-    <div className={cls} onClick={handleClick}>
+    <div
+      className={classNames(`${prefixClsName}-mention-popup-item`, { 'is-active': active })}
+      onClick={handleClick}
+    >
       {renderItem ? renderItem(item) : item.label}
     </div>
   );
 });
-
-interface PopupProps {
-  visible: boolean;
-  items: MentionItem[];
-  loading: boolean;
-  error: Error | null;
-  emptyText: string;
-  activeIndex: number;
-  position: PopupPosition | null;
-  renderItem?: (item: MentionItem) => ReactNode;
-  onSelect: (item: MentionItem) => void;
-  onMouseDown: (e: MouseEvent) => void;
-}
 
 const Popup = memo(
   forwardRef<HTMLDivElement, PopupProps>(function Popup(
@@ -82,10 +65,16 @@ const Popup = memo(
     const style: CSSProperties = position
       ? { left: position.left, top: position.top, maxHeight: position.maxHeight }
       : { visibility: 'hidden' };
-    const cls = `${prefixClsName}-mention-popup${position ? ` is-${position.placement}` : ''}`;
-
     return (
-      <div ref={ref} className={cls} style={style} onMouseDown={onMouseDown}>
+      <div
+        ref={ref}
+        className={classNames(
+          `${prefixClsName}-mention-popup`,
+          position && `is-${position.placement}`,
+        )}
+        style={style}
+        onMouseDown={onMouseDown}
+      >
         {content}
       </div>
     );

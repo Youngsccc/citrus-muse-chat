@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { ComposerProps } from './composer';
+import type { ChatMessage } from './message';
 import type {
-  ChatMessage,
   MessageListProps,
   MessageListRef,
   QuoteMessage,
@@ -19,7 +19,7 @@ export type ChatComposerOptions = Omit<ComposerProps, 'onSend'>;
 /** Chat 消息列表行为配置 */
 export type ChatListOptions = Pick<
   MessageListProps,
-  'newMessageThresholdScreens' | 'initialScrollToBottom'
+  'newMessageThresholdScreens' | 'initialScrollToBottom' | 'virtual' | 'overscan'
 >;
 
 /**

@@ -1,5 +1,7 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { prefixClsName } from '@src/constants';
+import { classNames } from '@src/utils/classNames';
+import { CloseIcon } from '@src/components/Icons';
 import MentionContent from '@src/components/Mention/Content';
 import type { MentionRef, Segment } from '@src/types/mention';
 import type { ComposerProps, ComposerQuote } from '@src/types/composer';
@@ -80,14 +82,12 @@ const ComposerContent = memo(function ComposerContent(props: ComposerProps): JSX
     );
   }, [sendButton, canSend, sending, handleSubmit]);
 
-  const cls = `${prefixClsName}-composer${className ? ` ${className}` : ''}`;
-
   return (
-    <div className={cls}>
+    <div className={classNames(`${prefixClsName}-composer`, className)}>
       <div
-        className={`${prefixClsName}-composer-quote${
-          quoteVisible ? ` ${prefixClsName}-composer-quote--visible` : ''
-        }`}
+        className={classNames(`${prefixClsName}-composer-quote`, {
+          [`${prefixClsName}-composer-quote--visible`]: quoteVisible,
+        })}
         aria-hidden={!quoteVisible}
       >
         {renderedQuote != null && (
@@ -109,15 +109,7 @@ const ComposerContent = memo(function ComposerContent(props: ComposerProps): JSX
               disabled={!onCancelQuote}
               onClick={handleCancelQuote}
             >
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                <path
-                  d="M2.5 2.5l7 7m0-7l-7 7"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <CloseIcon />
             </button>
           </div>
         )}

@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { prefixClsName } from '@src/constants';
+import { classNames } from '@src/utils/classNames';
 import type { MessageFooterProps } from '@src/types/list';
 
 /**
@@ -31,7 +32,12 @@ const MessageFooter = memo(function MessageFooter(props: MessageFooterProps): JS
       )}
 
       {failed && (
-        <div className={`${prefixClsName}-message-status ${prefixClsName}-message-status--failed`}>
+        <div
+          className={classNames(
+            `${prefixClsName}-message-status`,
+            `${prefixClsName}-message-status--failed`,
+          )}
+        >
           <span>发送失败</span>
           <button
             type="button"

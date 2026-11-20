@@ -1,4 +1,5 @@
-import type { ChatMessage, ScrollToMessageOptions } from '@src/types/list';
+import type { ChatMessage } from '@src/types/message';
+import type { ScrollToMessageOptions } from '@src/types/list';
 
 /** 连续消息隐藏时间标签的时间窗口：3 分钟 */
 export const MESSAGE_TIME_GAP_MS = 3 * 60 * 1000;
@@ -40,18 +41,60 @@ export function formatMessageTime(timestamp: number, now: number = Date.now()): 
 }
 
 /**
- * 计算每条消息是否展示时间。
- * 展示策略完全由消息列表负责，消息数据只提供 createdAt：
- * 与上一条消息间隔小于 3 分钟时自动隐藏，避免连续消息出现大量重复时间。
+ * 为缺少 createdAt 的消息补齐时间戳。
+ * 展示时间完全由消息列表负责，调用方无需传 createdAt：
+ * 按消息 id 缓存首次出现时的时间，保证重渲染或消息对象替换后时间保持稳定。
  */
-export function computeTimeVisibility(messages: ChatMessage[]): boolean[] {
-  const visibility: boolean[] = new Array<boolean>(messages.length);
-  let previous: ChatMessage | null = null;
+export function resolveMessageTimestamps(
+  messages: ChatMessage[],
+  cache: Map<string, number>,
+): number[] {
+  const timestamps: number[] = new Array<number>(messages.length);
+  const now = Date.now();
+  let previous = 0;
 
   messages.forEach((message: ChatMessage, index: number): void => {
+    let timestamp = message.createdAt;
+    if (timestamp == null || !Number.isFinite(timestamp)) {
+      timestamp = cache.get(message.id) ?? Math.max(now, previous + 1);
+      cache.set(message.id, timestamp);
+    }
+    timestamps[index] = timestamp;
+    previous = timestamp;
+  });
+
+  // 清理已移除消息的缓存，避免长列表下缓存无限增长
+  if (cache.size > messages.length) {
+    const aliveIds = new Set<string>(messages.map((message: ChatMessage): string => message.id));
+    cache.forEach((_value: number, id: string): void => {
+      if (!aliveIds.has(id)) {
+        cache.delete(id);
+      }
+    });
+  }
+
+  return timestamps;
+}
+
+/**
+ * 计算每条消息是否展示时间。
+ * 展示策略完全由消息列表负责：
+ * - 消息 showTime 为 false 时不展示；
+ * - 与上一条消息间隔小于 3 分钟时自动隐藏，避免连续消息出现大量重复时间。
+ */
+export function computeTimeVisibility(
+  messages: ChatMessage[],
+  timestamps: number[],
+): boolean[] {
+  const visibility: boolean[] = new Array<boolean>(messages.length);
+  let previousTimestamp: number | null = null;
+
+  messages.forEach((message: ChatMessage, index: number): void => {
+    const timestamp = timestamps[index];
     visibility[index] =
-      previous === null || message.createdAt - previous.createdAt >= MESSAGE_TIME_GAP_MS;
-    previous = message;
+      message.showTime !== false &&
+      (previousTimestamp === null || timestamp - previousTimestamp >= MESSAGE_TIME_GAP_MS);
+    previousTimestamp = timestamp;
   });
 
   return visibility;
@@ -62,8 +105,22 @@ export function getDistanceToBottom(element: HTMLElement): number {
   return Math.max(0, element.scrollHeight - element.scrollTop - element.clientHeight);
 }
 
+/**
+ * 判断消息是否处于持续输出状态：
+ * streaming 模板的正文、thinking 模板的思考过程或最终回答仍在生成。
+ *
+ * 仅当“最新一条消息”处于该状态时，列表才随内容增长自动贴底；
+ * 历史消息的文案更新不会触发滚动。
+ */
+export function isMessageGenerating(message: ChatMessage): boolean {
+  if (message.template !== 'streaming' && message.template !== 'thinking') {
+    return false;
+  }
+  return message.streaming === true || message.resultStreaming === true;
+}
+
 /** 系统开启“减少动态效果”时，将 smooth 降级为 auto */
-function resolveScrollBehavior(behavior: ScrollBehavior): ScrollBehavior {
+export function resolveScrollBehavior(behavior: ScrollBehavior): ScrollBehavior {
   if (
     behavior === 'smooth' &&
     typeof window !== 'undefined' &&

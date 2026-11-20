@@ -1,5 +1,6 @@
 import React, { Suspense, forwardRef, memo, useCallback, useImperativeHandle, useRef } from 'react';
 import { prefixClsName } from '@src/constants';
+import { classNames } from '@src/utils/classNames';
 import Composer from '@src/components/Composer';
 import MessageList from '@src/components/List';
 import type { ChatProps, ChatRef } from '@src/types/chat';
@@ -76,10 +77,8 @@ const ChatContent = forwardRef<ChatRef, ChatProps>(function ChatContent(
     [handleScrollToBottom, handleScrollToMessage, handleSetTyping],
   );
 
-  const rootCls = `${prefixClsName}${className ? ` ${className}` : ''}`;
-
   return (
-    <div className={rootCls} style={style}>
+    <div className={classNames(prefixClsName, className)} style={style}>
       <div className={`${prefixClsName}-message-list-container`}>
         <Suspense fallback={<div className={`${prefixClsName}-message-list-loading`} />}>
           <MessageList
@@ -91,6 +90,8 @@ const ChatContent = forwardRef<ChatRef, ChatProps>(function ChatContent(
             renderContent={renderContent}
             newMessageThresholdScreens={list?.newMessageThresholdScreens}
             initialScrollToBottom={list?.initialScrollToBottom}
+            virtual={list?.virtual}
+            overscan={list?.overscan}
           />
         </Suspense>
       </div>

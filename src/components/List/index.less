@@ -41,6 +41,16 @@
   }
 }
 
+// 虚拟滚动：定位与总高度由 VirtualList 负责，消息列表只补充行间距
+.@{prefix}-message-virtual-item {
+  // 行间距放在行容器上，保证虚拟滚动测量到的高度包含间距
+  padding-bottom: 16px;
+
+  &--last {
+    padding-bottom: 0;
+  }
+}
+
 .@{prefix}-message-item {
   margin-bottom: 16px;
 
@@ -146,7 +156,7 @@
   // 两类消息背景：靠右为自身发送，靠左/居中为收到的消息
   &--left,
   &--middle {
-    background: #e5e9f0;
+    background: #f7f8fa;
   }
 
   &--right {
@@ -157,12 +167,20 @@
     padding: 12px 16px;
   }
 
+  // 思考卡片自带内边距与折叠结构，气泡只负责背景与描边；
+  // 卡片内含浅色回答区，裁掉溢出部分保证底部圆角完整
+  &--thinking {
+    padding: 0;
+    overflow: hidden;
+    background: #e5e9f0;
+  }
+
   &--failed {
     box-shadow: 0 0 0 1px rgba(245, 74, 69, 0.35);
   }
 }
 
-.@{prefix}-message-card-skeleton {
+.@{prefix}-message-template-skeleton {
   display: block;
   width: 120px;
   height: 14px;
@@ -170,64 +188,11 @@
   background: rgba(31, 35, 41, 0.08);
 }
 
-.@{prefix}-message-text {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-// 系统消息：居中、小字号、无气泡背景
+// 系统消息不参与左右布局，消息行居中展示
 .@{prefix}-message-item--system {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.@{prefix}-message-system {
-  width: 100%;
-  color: #8f959e;
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: center;
-  overflow-wrap: break-word;
-  white-space: pre-wrap;
-}
-
-// Pending 消息：三个渐变点呼吸动画
-.@{prefix}-message-pending {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 18px;
-}
-
-.@{prefix}-message-pending-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3370ff, #8fb4ff);
-  animation: orange-chat-message-pending-breathe 1.2s ease-in-out infinite;
-
-  &:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-
-  &:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-}
-
-@keyframes orange-chat-message-pending-breathe {
-  0%,
-  80%,
-  100% {
-    opacity: 0.3;
-    transform: scale(0.8);
-  }
-
-  40% {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .@{prefix}-message-avatar {
@@ -242,7 +207,7 @@
   font-size: 14px;
   font-weight: 500;
   user-select: none;
-  // 与消息卡片一致的 1px 描边阴影
+  // 与消息气泡一致的 1px 描边阴影
   box-shadow: 0 0 0 1px rgba(31, 35, 41, 0.08);
 
   img {
@@ -526,10 +491,5 @@
   .@{prefix}-message-action,
   .@{prefix}-message-jump {
     transition: none;
-  }
-
-  .@{prefix}-message-pending-dot {
-    opacity: 0.6;
-    animation: none;
   }
 }

@@ -1,0 +1,139 @@
+@import (reference) '../../styles/var.less';
+
+// 气泡内的 Markdown 排版：只覆盖基础标签，保持与消息正文一致的字号与行高
+.@{prefix}-markdown {
+  // 外层文本模板的 pre-wrap 会让 Markdown 的软换行变成硬换行，这里恢复标准行为
+  white-space: normal;
+  word-break: break-word;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 16px 0 8px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  h3 {
+    font-size: 16px;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 14px;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 8px;
+    padding-left: 22px;
+  }
+
+  li {
+    margin: 2px 0;
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  a {
+    color: #3370ff;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  code {
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: rgba(31, 35, 41, 0.08);
+    font-family: sfmono-regular, consolas, menlo, monospace;
+    font-size: 12px;
+  }
+
+  pre {
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    border-radius: 6px;
+    background: rgba(31, 35, 41, 0.06);
+
+    code {
+      padding: 0;
+      background: none;
+      line-height: 1.6;
+      white-space: pre;
+    }
+  }
+
+  blockquote {
+    margin: 0 0 8px;
+    padding-left: 10px;
+    border-left: 3px solid rgba(31, 35, 41, 0.16);
+    color: #646a73;
+  }
+
+  hr {
+    margin: 12px 0;
+    border: none;
+    border-top: 1px solid rgba(31, 35, 41, 0.12);
+  }
+
+  img {
+    max-width: 100%;
+    border-radius: 4px;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    margin: 0 0 8px;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 6px 10px;
+    border: 1px solid rgba(31, 35, 41, 0.12);
+    text-align: left;
+  }
+
+  th {
+    background: rgba(31, 35, 41, 0.04);
+    font-weight: 600;
+  }
+
+  input[type='checkbox'] {
+    margin: 0 4px 0 0;
+    vertical-align: middle;
+  }
+}
