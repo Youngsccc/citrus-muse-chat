@@ -88,6 +88,30 @@ const MentionContent = memo(
 
     const [caretRect, setCaretRect] = useState<CaretRect | null>(null);
 
+    /** 弹层内容（列表长度/加载态）变化时重新测量定位 */
+    const recalcKey = useMemo((): number => {
+      let key = items.length;
+      if (loading) {
+        key += 1;
+      }
+      if (error) {
+        key += 2;
+      }
+      return key;
+    }, [items.length, loading, error]);
+
+    const editorStyle = useMemo((): CSSProperties | undefined => {
+      const style: CSSProperties = {};
+      if (rows) {
+        // rows 语义等价 textarea：初始高度 = 行数 * 行高 + 纵向 padding
+        style.minHeight = rows * EDITOR_LINE_HEIGHT_PX + EDITOR_PADDING_Y_PX;
+      }
+      if (maxHeight) {
+        style.maxHeight = maxHeight;
+      }
+      return style.minHeight !== undefined || style.maxHeight !== undefined ? style : undefined;
+    }, [rows, maxHeight]);
+
     const updateCaretRect = useCallback((): void => {
       setCaretRect(caret.getCaretRect());
     }, [caret]);
@@ -144,89 +168,6 @@ const MentionContent = memo(
       open: active,
       onSelect: selectItemByIndex,
       onClose: closePopup,
-    });
-
-    // 弹层打开时重置高亮索引
-    useEffect((): void => {
-      if (active) {
-        setActiveIndex(0);
-      }
-    }, [active, setActiveIndex]);
-
-    // 关闭触发开关时收起弹层
-    useEffect((): void => {
-      if (!enabled) {
-        closePopup();
-      }
-    }, [enabled, closePopup]);
-
-    // 薄编排层：输入变化自动触发搜索（hooks 内部保持暴露显式方法）
-    useEffect((): void => {
-      if (active) {
-        runSearch(query, triggerChar);
-      } else {
-        cancelSearch();
-      }
-    }, [active, query, triggerChar, runSearch, cancelSearch]);
-
-    // selectionchange 无 React 合成事件：用于点击/方向键移动光标后的重新检测与弹层跟随
-    useEffect((): (() => void) => {
-      const handleSelectionChange = (): void => {
-        if (isComposingRef.current) {
-          return;
-        }
-        detect();
-        if (triggerRef.current) {
-          updateCaretRect();
-        }
-      };
-      document.addEventListener('selectionchange', handleSelectionChange);
-      return (): void => {
-        document.removeEventListener('selectionchange', handleSelectionChange);
-      };
-    }, [detect, triggerRef, updateCaretRect]);
-
-    // 滚动/缩放时刷新弹层定位
-    useEffect((): (() => void) => {
-      const handleScrollOrResize = (): void => {
-        if (triggerRef.current) {
-          updateCaretRect();
-        }
-      };
-      // capture 以捕获编辑区容器滚动
-      window.addEventListener('scroll', handleScrollOrResize, true);
-      window.addEventListener('resize', handleScrollOrResize);
-      return (): void => {
-        window.removeEventListener('scroll', handleScrollOrResize, true);
-        window.removeEventListener('resize', handleScrollOrResize);
-      };
-    }, [triggerRef, updateCaretRect]);
-
-    useEffect((): void => {
-      if (autoFocus && editorRef.current) {
-        editorRef.current.focus();
-      }
-    }, [autoFocus]);
-
-    // 弹层内容（列表长度/加载态）变化时重新测量定位
-    const recalcKey = useMemo((): number => {
-      let key = items.length;
-      if (loading) {
-        key += 1;
-      }
-      if (error) {
-        key += 2;
-      }
-      return key;
-    }, [items.length, loading, error]);
-
-    const popupPosition = usePopupPosition({
-      wrapperRef,
-      popupRef,
-      caretRect,
-      open: active,
-      popupMaxHeight,
-      recalcKey,
     });
 
     const handleInput = useCallback((): void => {
@@ -293,6 +234,77 @@ const MentionContent = memo(
       e.preventDefault(); // 阻止弹层抢焦点，保留编辑器选区
     }, []);
 
+    const popupPosition = usePopupPosition({
+      wrapperRef,
+      popupRef,
+      caretRect,
+      open: active,
+      popupMaxHeight,
+      recalcKey,
+    });
+
+    // 弹层打开时重置高亮索引
+    useEffect((): void => {
+      if (active) {
+        setActiveIndex(0);
+      }
+    }, [active, setActiveIndex]);
+
+    // 关闭触发开关时收起弹层
+    useEffect((): void => {
+      if (!enabled) {
+        closePopup();
+      }
+    }, [enabled, closePopup]);
+
+    // 薄编排层：输入变化自动触发搜索（hooks 内部保持暴露显式方法）
+    useEffect((): void => {
+      if (active) {
+        runSearch(query, triggerChar);
+      } else {
+        cancelSearch();
+      }
+    }, [active, query, triggerChar, runSearch, cancelSearch]);
+
+    // selectionchange 无 React 合成事件：用于点击/方向键移动光标后的重新检测与弹层跟随
+    useEffect((): (() => void) => {
+      const handleSelectionChange = (): void => {
+        if (isComposingRef.current) {
+          return;
+        }
+        detect();
+        if (triggerRef.current) {
+          updateCaretRect();
+        }
+      };
+      document.addEventListener('selectionchange', handleSelectionChange);
+      return (): void => {
+        document.removeEventListener('selectionchange', handleSelectionChange);
+      };
+    }, [detect, triggerRef, updateCaretRect]);
+
+    // 滚动/缩放时刷新弹层定位
+    useEffect((): (() => void) => {
+      const handleScrollOrResize = (): void => {
+        if (triggerRef.current) {
+          updateCaretRect();
+        }
+      };
+      // capture 以捕获编辑区容器滚动
+      window.addEventListener('scroll', handleScrollOrResize, true);
+      window.addEventListener('resize', handleScrollOrResize);
+      return (): void => {
+        window.removeEventListener('scroll', handleScrollOrResize, true);
+        window.removeEventListener('resize', handleScrollOrResize);
+      };
+    }, [triggerRef, updateCaretRect]);
+
+    useEffect((): void => {
+      if (autoFocus && editorRef.current) {
+        editorRef.current.focus();
+      }
+    }, [autoFocus]);
+
     useImperativeHandle(
       ref,
       (): MentionRef => ({
@@ -310,18 +322,6 @@ const MentionContent = memo(
       }),
       [editor, closePopup],
     );
-
-    const editorStyle = useMemo((): CSSProperties | undefined => {
-      const style: CSSProperties = {};
-      if (rows) {
-        // rows 语义等价 textarea：初始高度 = 行数 * 行高 + 纵向 padding
-        style.minHeight = rows * EDITOR_LINE_HEIGHT_PX + EDITOR_PADDING_Y_PX;
-      }
-      if (maxHeight) {
-        style.maxHeight = maxHeight;
-      }
-      return style.minHeight !== undefined || style.maxHeight !== undefined ? style : undefined;
-    }, [rows, maxHeight]);
 
     return (
       <div

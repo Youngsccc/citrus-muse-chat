@@ -1,3 +1,3 @@
-export const prefixClsName = 'orange-chat';
+export const prefixClsName = 'mv';
 
 export default {};

@@ -38,7 +38,7 @@ const AT_BOTTOM_TOLERANCE = 8;
 const USER_SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
 
 /** 外部 setTyping 控制生成的 Pending 消息 id */
-const TYPING_MESSAGE_ID = '__orange_chat_typing__';
+const TYPING_MESSAGE_ID = '__mv_typing__';
 
 /**
  * 消息列表主体。
@@ -99,11 +99,11 @@ const MessageListContent = forwardRef<MessageListRef, MessageListProps>(function
     id: null,
     height: 0,
   });
+  /** 未传 createdAt 的消息，其时间戳按 id 缓存在列表内部 */
+  const timestampCacheRef = useRef<Map<string, number>>(new Map());
   const [newMessageCount, setNewMessageCount] = useState<number>(0);
   /** 外部通过 ref.setTyping 控制的 Pending 消息 */
   const [typingMessage, setTypingMessage] = useState<ChatMessage | null>(null);
-  /** 未传 createdAt 的消息，其时间戳按 id 缓存在列表内部 */
-  const timestampCacheRef = useRef<Map<string, number>>(new Map());
 
   /** 实际参与渲染的消息：列表消息 + 末尾 Pending */
   const renderMessages = useMemo((): ChatMessage[] => {
@@ -296,6 +296,33 @@ const MessageListContent = forwardRef<MessageListRef, MessageListProps>(function
     });
   }, [clearNewMessageCount]);
 
+  /** 渲染单条消息，虚拟与非虚拟路径共用 */
+  const renderMessageItem = useCallback(
+    (message: ChatMessage, index: number): JSX.Element => {
+      const isTyping = index >= messages.length;
+      return (
+        <MessageItem
+          key={message.id}
+          message={message}
+          timestamp={isTyping ? 0 : messageTimes.timestamps[index]}
+          showTime={isTyping ? false : messageTimes.visibility[index]}
+          renderContent={renderContent}
+          onRetry={onRetry}
+          onQuote={onQuote}
+          onAction={onAction}
+          onQuoteClick={handleQuoteClick}
+        />
+      );
+    },
+    [messages.length, messageTimes, renderContent, onRetry, onQuote, onAction, handleQuoteClick],
+  );
+
+  /** 虚拟列表按索引取消息，行容器与定位由 VirtualList 负责 */
+  const renderVirtualItem = useCallback(
+    (index: number): JSX.Element => renderMessageItem(renderMessages[index], index),
+    [renderMessages, renderMessageItem],
+  );
+
   // 首次定位 + 新增消息的滚动决策
   useEffect((): void => {
     const container = containerRef.current;
@@ -417,33 +444,6 @@ const MessageListContent = forwardRef<MessageListRef, MessageListProps>(function
       setTyping: handleSetTyping,
     }),
     [handleScrollToBottom, scrollToMessageById, handleSetTyping],
-  );
-
-  /** 渲染单条消息，虚拟与非虚拟路径共用 */
-  const renderMessageItem = useCallback(
-    (message: ChatMessage, index: number): JSX.Element => {
-      const isTyping = index >= messages.length;
-      return (
-        <MessageItem
-          key={message.id}
-          message={message}
-          timestamp={isTyping ? 0 : messageTimes.timestamps[index]}
-          showTime={isTyping ? false : messageTimes.visibility[index]}
-          renderContent={renderContent}
-          onRetry={onRetry}
-          onQuote={onQuote}
-          onAction={onAction}
-          onQuoteClick={handleQuoteClick}
-        />
-      );
-    },
-    [messages.length, messageTimes, renderContent, onRetry, onQuote, onAction, handleQuoteClick],
-  );
-
-  /** 虚拟列表按索引取消息，行容器与定位由 VirtualList 负责 */
-  const renderVirtualItem = useCallback(
-    (index: number): JSX.Element => renderMessageItem(renderMessages[index], index),
-    [renderMessages, renderMessageItem],
   );
 
   return (

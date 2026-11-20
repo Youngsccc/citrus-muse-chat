@@ -1,5 +1,5 @@
 {
-  "name": "orange-chat",
+  "name": "@musevector/chat",
   "version": "0.1.0",
   "description": "React + TypeScript + MobX component library starter.",
   "main": "dist/index.js",
@@ -10,12 +10,15 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
-    }
+    },
+    "./style.css": "./dist/style.css"
   },
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -24,7 +27,7 @@
   },
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "tsc -p tsconfig.build.json && vite build --config vite.config.ts --mode esm && vite build --config vite.config.ts --mode cjs",
+    "build": "vite build --config vite.config.ts --mode esm && vite build --config vite.config.ts --mode cjs && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start:dev": "vite --config vite.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
@@ -66,6 +69,7 @@
     "prettier": "^3.9.6",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
+    "tsc-alias": "^1.9.10",
     "typescript": "^5.4.5",
     "vite": "^4.5.14",
     "vite-plugin-webpackchunkname": "^0.2.4"

@@ -82,10 +82,7 @@ export function resolveMessageTimestamps(
  * - 消息 showTime 为 false 时不展示；
  * - 与上一条消息间隔小于 3 分钟时自动隐藏，避免连续消息出现大量重复时间。
  */
-export function computeTimeVisibility(
-  messages: ChatMessage[],
-  timestamps: number[],
-): boolean[] {
+export function computeTimeVisibility(messages: ChatMessage[], timestamps: number[]): boolean[] {
   const visibility: boolean[] = new Array<boolean>(messages.length);
   let previousTimestamp: number | null = null;
 

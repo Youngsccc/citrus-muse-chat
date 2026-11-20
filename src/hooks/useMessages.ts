@@ -1,10 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ChatMessage } from '@src/types/message';
-import type {
-  InitialMessages,
-  MessagePatch,
-  UseMessagesResult,
-} from '@src/types/useMessages';
+import type { InitialMessages, MessagePatch, UseMessagesResult } from '@src/types/useMessages';
 
 /**
  * 消息列表状态 Hook。

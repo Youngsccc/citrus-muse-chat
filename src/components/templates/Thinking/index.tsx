@@ -57,6 +57,23 @@ const Thinking = memo(function Thinking(props: MessageTemplateProps): JSX.Elemen
     animateOnMount: resultStreaming,
   });
 
+  const handleToggle = useCallback((): void => {
+    manuallyToggledRef.current = true;
+    if (!expanded) {
+      atBottomRef.current = true;
+    }
+    setExpanded((previous: boolean): boolean => !previous);
+  }, [expanded]);
+
+  const handleContentScroll = useCallback((): void => {
+    const container = contentRef.current;
+    if (!container) {
+      return;
+    }
+    const distance = container.scrollHeight - container.scrollTop - container.clientHeight;
+    atBottomRef.current = distance <= CONTENT_BOTTOM_TOLERANCE;
+  }, []);
+
   // 开始流式时自动展开；结束后若用户手动操作过或配置了默认展开，则保持当前状态
   useEffect((): void => {
     const previousStreaming = previousStreamingRef.current;
@@ -82,23 +99,6 @@ const Thinking = memo(function Thinking(props: MessageTemplateProps): JSX.Elemen
     }
     container.scrollTop = container.scrollHeight;
   }, [content, streaming, expanded]);
-
-  const handleToggle = useCallback((): void => {
-    manuallyToggledRef.current = true;
-    if (!expanded) {
-      atBottomRef.current = true;
-    }
-    setExpanded((previous: boolean): boolean => !previous);
-  }, [expanded]);
-
-  const handleContentScroll = useCallback((): void => {
-    const container = contentRef.current;
-    if (!container) {
-      return;
-    }
-    const distance = container.scrollHeight - container.scrollTop - container.clientHeight;
-    atBottomRef.current = distance <= CONTENT_BOTTOM_TOLERANCE;
-  }, []);
 
   const displayTitle = title ?? (streaming ? '思考中' : '已深度思考');
 

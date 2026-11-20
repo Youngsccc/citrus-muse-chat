@@ -223,47 +223,40 @@ const ChatDemo = memo(function ChatDemo(): JSX.Element {
   const chatRef = useRef<ChatRef | null>(null);
   const timersRef = useRef<number[]>([]);
 
-  // 卸载时清理模拟发送的定时器
-  useEffect((): (() => void) => {
-    return (): void => {
-      timersRef.current.forEach((timer: number): void => {
-        window.clearTimeout(timer);
-      });
-      timersRef.current = [];
-    };
-  }, []);
-
-  const handleSend = useCallback((segments: Segment[], sentQuote?: ComposerQuote): void => {
-    const id = `local-${Date.now()}`;
-    const text = segments
-      .map((segment: Segment): string =>
-        segment.type === 'mention' ? `@${segment.label}` : segment.content,
-      )
-      .join('');
-    const message: ChatMessage = {
-      id,
-      position: 'right',
-      content: text,
-      status: 'sent',
-      quote: sentQuote ?? undefined,
-      toolbar: { more: createMoreActions() },
-    };
-    appendMessage(message);
-    setQuote(null);
-
-    // 模拟对方回复，验证新消息自动滚动
-    const timer = window.setTimeout((): void => {
-      const reply: ChatMessage = {
-        id: `reply-${Date.now()}`,
-        position: 'left',
-        content: '收到，我这边同步看下。',
+  const handleSend = useCallback(
+    (segments: Segment[], sentQuote?: ComposerQuote): void => {
+      const id = `local-${Date.now()}`;
+      const text = segments
+        .map((segment: Segment): string =>
+          segment.type === 'mention' ? `@${segment.label}` : segment.content,
+        )
+        .join('');
+      const message: ChatMessage = {
+        id,
+        position: 'right',
+        content: text,
         status: 'sent',
+        quote: sentQuote ?? undefined,
         toolbar: { more: createMoreActions() },
       };
-      appendMessage(reply);
-    }, 900);
-    timersRef.current.push(timer);
-  }, [appendMessage]);
+      appendMessage(message);
+      setQuote(null);
+
+      // 模拟对方回复，验证新消息自动滚动
+      const timer = window.setTimeout((): void => {
+        const reply: ChatMessage = {
+          id: `reply-${Date.now()}`,
+          position: 'left',
+          content: '收到，我这边同步看下。',
+          status: 'sent',
+          toolbar: { more: createMoreActions() },
+        };
+        appendMessage(reply);
+      }, 900);
+      timersRef.current.push(timer);
+    },
+    [appendMessage],
+  );
 
   const handleRetry = useCallback(
     (message: ChatMessage): void => {
@@ -440,6 +433,16 @@ const ChatDemo = memo(function ChatDemo(): JSX.Element {
     }),
     [mentionEnabled, quote, handleCancelQuote],
   );
+
+  // 卸载时清理模拟发送的定时器
+  useEffect((): (() => void) => {
+    return (): void => {
+      timersRef.current.forEach((timer: number): void => {
+        window.clearTimeout(timer);
+      });
+      timersRef.current = [];
+    };
+  }, []);
 
   return (
     <div className="demo-chat-app">
