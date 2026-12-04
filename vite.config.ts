@@ -28,7 +28,7 @@ export default defineConfig(({ command, mode }) => {
               fileName: () => (isEsmBuild ? 'index.mjs' : 'index.js'),
             },
             rollupOptions: {
-              external: ['react', 'react-dom', 'mobx', 'mobx-react-lite'],
+              external: ['react', 'react-dom'],
               output: isEsmBuild
                 ? {
                     chunkFileNames: '[name].mjs',

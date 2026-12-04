@@ -1,7 +1,7 @@
 {
-  "name": "@musevector/chat",
+  "name": "@citrus-muse/chat",
   "version": "0.1.0",
-  "description": "React + TypeScript + MobX component library starter.",
+  "description": "React + TypeScript chat component.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -39,14 +39,12 @@
   "keywords": [
     "react",
     "typescript",
-    "mobx",
-    "component-library"
+    "chat-ui",
+    "composer"
   ],
   "author": "orange-chat",
   "license": "ISC",
   "peerDependencies": {
-    "mobx": "^5.15.10",
-    "mobx-react-lite": "^2.2.2",
     "react": "^16.14.0",
     "react-dom": "^16.14.0"
   },
@@ -64,8 +62,6 @@
     "eslint-plugin-react": "^7.34.4",
     "eslint-plugin-react-hooks": "^4.6.0",
     "less": "^4.9.0",
-    "mobx": "^5.15.10",
-    "mobx-react-lite": "^2.2.2",
     "prettier": "^3.9.6",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
